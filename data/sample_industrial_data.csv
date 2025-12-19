@@ -1,0 +1,7 @@
+pressure,temperature,maintenance_delay_days,previous_failures,accident
+85,450,10,1,1
+90,470,20,2,1
+70,400,2,0,0
+75,410,5,0,0
+95,500,30,3,1
+65,380,1,0,0
