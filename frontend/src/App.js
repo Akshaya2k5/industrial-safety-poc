@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import "./App.css";
 
 function App() {
   const [formData, setFormData] = useState({
@@ -12,6 +13,8 @@ function App() {
   const [riskResult, setRiskResult] = useState(null);
   const [anomalyResult, setAnomalyResult] = useState(null);
   const [alerts, setAlerts] = useState([]);
+  const [showAlerts, setShowAlerts] = useState(false);
+
 
   const backendURL = "http://127.0.0.1:8000";
 
@@ -38,56 +41,54 @@ function App() {
   };
 
   const fetchAlerts = async () => {
-    const response = await axios.get(`${backendURL}/alerts`);
-    setAlerts(response.data);
+    try {
+      const response = await axios.get(`${backendURL}/alerts`);
+      setAlerts(response.data);
+      setShowAlerts(true);
+    } catch (error) {
+      console.error("Error fetching alerts", error);
+    }
   };
 
+
   return (
-    <div style={{ padding: "30px", fontFamily: "Arial" }}>
+    <div className="container">
       <h1>🏭 AI-Driven Industrial Safety Dashboard</h1>
 
-      <h3>Input Industrial Parameters</h3>
-      <input name="pressure" placeholder="Pressure" onChange={handleChange} />
-      <br /><br />
-      <input name="temperature" placeholder="Temperature" onChange={handleChange} />
-      <br /><br />
-      <input
-        name="maintenance_delay_days"
-        placeholder="Maintenance Delay (days)"
-        onChange={handleChange}
-      />
-      <br /><br />
-      <input
-        name="previous_failures"
-        placeholder="Previous Failures"
-        onChange={handleChange}
-      />
-      <br /><br />
+      <div className="card">
+        <h3>Industrial Parameters</h3>
+        <input name="pressure" placeholder="Pressure" onChange={handleChange} />
+        <input name="temperature" placeholder="Temperature" onChange={handleChange} />
+        <input
+          name="maintenance_delay_days"
+          placeholder="Maintenance Delay (days)"
+          onChange={handleChange}
+        />
+        <input
+          name="previous_failures"
+          placeholder="Previous Failures"
+          onChange={handleChange}
+        />
 
-      <button onClick={predictRisk}>Predict Risk</button>
-      <button onClick={detectAnomaly} style={{ marginLeft: "10px" }}>
-        Detect Anomaly
-      </button>
-      <button onClick={fetchAlerts} style={{ marginLeft: "10px" }}>
-        View Alerts
-      </button>
-
-      <hr />
+        <button onClick={predictRisk}>Predict Risk</button>
+        <button onClick={detectAnomaly}>Detect Anomaly</button>
+        <button onClick={fetchAlerts}>View Alerts</button>
+      </div>
 
       {riskResult && (
-        <>
+        <div className="card">
           <h3>Risk Prediction</h3>
           <p>
             <b>Risk Level:</b>{" "}
-            <span style={{
-              color:
+            <span
+              className={
                 riskResult.risk_level === "HIGH"
-                  ? "red"
+                  ? "badge-high"
                   : riskResult.risk_level === "MEDIUM"
-                    ? "orange"
-                    : "green",
-              fontWeight: "bold"
-            }}>
+                    ? "badge-medium"
+                    : "badge-low"
+              }
+            >
               {riskResult.risk_level}
             </span>
           </p>
@@ -95,40 +96,53 @@ function App() {
 
           <h4>Explanation</h4>
           <ul>
-            {riskResult.explanation &&
-              Object.entries(riskResult.explanation).map(([key, value]) => (
-                <li key={key}>
-                  <b>{key}</b> → Current: {value.value},
-                  Baseline: {value.baseline},
-                  Difference: {value.difference} ({value.difference_percent})
-                </li>
-              ))}
-          </ul>
-        </>
-      )}
-
-      {anomalyResult && (
-        <>
-          <h3>Anomaly Detection</h3>
-          <p><b>Status:</b> {anomalyResult.anomaly_status}</p>
-          <p><b>Score:</b> {anomalyResult.anomaly_score}</p>
-        </>
-      )}
-
-      {alerts.length > 0 && (
-        <>
-          <h3>Active Alerts</h3>
-          <ul>
-            {alerts.map((alert) => (
-              <li key={alert.id}>
-                <b>{alert.severity}</b> — {alert.message}
+            {Object.entries(riskResult.explanation || {}).map(([key, value]) => (
+              <li key={key}>
+                <b>{key}</b>: {value.difference_percent} deviation from baseline
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
+
+      {anomalyResult && (
+        <div className="card">
+          <h3>Anomaly Detection</h3>
+          <p><b>Status:</b> {anomalyResult.anomaly_status}</p>
+          <p><b>Score:</b> {anomalyResult.anomaly_score}</p>
+        </div>
+      )}
+
+      {showAlerts && (
+        <div className="card">
+          <h3>Active Alerts</h3>
+
+          {alerts.length === 0 ? (
+            <p>No active alerts</p>
+          ) : (
+            alerts.map((alert) => (
+              <div
+                key={alert.id}
+                className={`alert ${alert.severity === "HIGH" ? "alert-high" : "alert-medium"
+                  }`}
+                style={{ marginBottom: "10px" }}
+              >
+                <p><b>Type:</b> {alert.alert_type}</p>
+                <p><b>Severity:</b> {alert.severity}</p>
+                <p><b>Message:</b> {alert.message}</p>
+                <p><b>Recommended Action:</b> {alert.recommended_action}</p>
+                <p style={{ fontSize: "12px", color: "gray" }}>
+                  {new Date(alert.timestamp).toLocaleString()}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
     </div>
   );
+
 }
 
 export default App;

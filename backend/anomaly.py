@@ -207,3 +207,4 @@ if __name__ == "__main__":
         print(f"  Anomaly Score: {result['anomaly_score']:.4f}")
         print(f"  Status: {result['anomaly_status']}")
 
+
