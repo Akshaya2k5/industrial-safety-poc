@@ -76,6 +76,29 @@ Inspectors & Regulators
 
 ---
 
+## Dataset Description
+
+For this Proof of Concept, the AI risk prediction model is trained using a **synthetic industrial safety dataset** generated to simulate real-world operating conditions.
+
+### Dataset Characteristics
+- Size: 10,000 records
+- Type: Synthetic (privacy-safe)
+- Storage Location: `data/large_industrial_data.csv`
+- Format: CSV
+
+### Features Used
+- `pressure` – Boiler pressure readings
+- `temperature` – Operating temperature
+- `maintenance_delay_days` – Days of delayed maintenance
+- `previous_failures` – Count of past failures
+- `accident_occurred` – Target variable (0 = No Accident, 1 = Accident)
+
+### Dataset Purpose
+Due to the sensitive nature of real industrial safety data, a synthetic dataset was generated for the PoC.  
+The dataset reflects realistic ranges and risk patterns and demonstrates the **scalability of the AI pipeline**.  
+The architecture supports seamless replacement with real industrial datasets when available.
+
+
 ## AI Models Used
 
 ### Accident Risk Prediction
@@ -114,8 +137,6 @@ Alerts are automatically generated when:
 - Context-aware recommended actions
 
 ---
-
-## API Endpoints
 
 ## API Endpoints
 

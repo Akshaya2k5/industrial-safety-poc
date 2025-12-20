@@ -32,7 +32,7 @@ class RiskPredictor:
     def load_data(self, csv_path: str = None) -> pd.DataFrame:
         """Load historical industrial safety data"""
         if csv_path is None:
-            csv_path = self.project_root / "data" / "sample_industrial_data.csv"
+            csv_path = self.project_root / "data" / "large_industrial_data.csv"
         else:
             csv_path = Path(csv_path)
             if not csv_path.is_absolute():
@@ -60,7 +60,7 @@ class RiskPredictor:
         
         # Prepare features and target
         X = df[self.feature_names]
-        y = df['accident']
+        y = df['accident_occurred']
         
         # Split data
         X_train, X_test, y_train, y_test = train_test_split(
